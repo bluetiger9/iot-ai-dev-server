@@ -1,0 +1,30 @@
+# This is the network config written by 'subiquity'
+network:
+  ethernets:
+    # primary port
+    enp1s0:
+      match:
+        macaddress: 00:11:22:33:44:55
+      accept-ra: true
+      dhcp4: true
+      dhcp6: false
+      optional: false
+    # bridge port (IoT)
+    enp2s0:
+      match:
+        macaddress: 00:11:22:33:44:56
+      accept-ra: false
+      dhcp4: false
+      dhcp6: false
+      optional: true
+      addresses: [192.168.10.1/24]
+      link-local: [ ipv4 ]
+  bridges:
+    br-iot-wifi:
+      interfaces: []                  # WiFi joins via hostapd bridge=
+      addresses: [192.168.11.1/24]
+      dhcp4: false
+      parameters:
+        stp: false
+        forward-delay: 0
+  version: 2

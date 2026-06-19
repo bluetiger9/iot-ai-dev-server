@@ -1,0 +1,30 @@
+networks:
+  traffic_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.1.0/24
+
+services:
+  ntopng:
+    image: ntop/ntopng:stable
+    container_name: ntopng
+    network_mode: host
+    volumes:
+      - ntopng_data:/var/lib/ntopng
+      - ntopng_redis:/var/lib/redis
+    command: >
+      --interface=eth0
+      --interface=eth1
+      --http-port=3000
+      --disable-login=1
+      --community
+    restart: unless-stopped
+    logging:
+      driver: journald
+      options:
+        tag: ntopng
+
+volumes:
+  ntopng_data:
+  ntopng_redis:

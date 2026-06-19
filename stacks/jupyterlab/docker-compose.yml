@@ -1,0 +1,52 @@
+services:
+  # Init Jupyter Lab with default configs
+  init:
+    image: jupyter/datascience-notebook:latest
+    user: root
+    command: >
+      sh -c "
+        for dir in notebooks config data envs custom; do
+          mkdir -p /target/$$dir;
+          if [ -z \"$(ls -A /target/$$dir 2>/dev/null)\" ]; then
+            echo \"Initializing $$dir...\";
+            case $$dir in
+              config)    cp -r /home/jovyan/.jupyter/. /target/$$dir/ 2>/dev/null || true ;;
+              data)      cp -r /home/jovyan/.local/share/jupyter/. /target/$$dir/ 2>/dev/null || true ;;
+              envs)      cp -r /opt/conda/envs/. /target/$$dir/ 2>/dev/null || true ;;
+              custom)    true ;;
+              notebooks) true ;;
+            esac
+          else
+            echo \"$$dir already present, skipping.\";
+          fi
+          chown -R 1000:100 /target/$$dir;
+        done
+      "
+    volumes:
+      - /home/zima/jupyter:/target
+
+  jupyter:
+    image: jupyter/datascience-notebook:latest
+    container_name: jupyterlab
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - /home/zima/jupyter/notebooks:/home/jovyan/work          # notebooks
+      - /home/zima/jupyter/config:/home/jovyan/.jupyter         # lab settings, jupyter_notebook_config.py
+      - /home/zima/jupyter/data:/home/jovyan/.local/share/jupyter  # kernels, nbextensions, runtime
+      - /home/zima/jupyter/envs:/opt/conda/envs                 # conda environments
+      - /home/zima/jupyter/custom:/home/jovyan/.jupyter/custom  # custom JS/CSS
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+    restart: unless-stopped
+
+networks:
+  jupyter:
+    name: jupyter
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16

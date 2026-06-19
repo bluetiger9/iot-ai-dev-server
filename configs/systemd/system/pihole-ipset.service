@@ -1,0 +1,14 @@
+[Unit]
+Description=Initialize Pi-hole IPSet for UFW
+Before=network-pre.target ufw.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Creates the set with the 24-hour expiration timeout we configured earlier
+ExecStart=/sbin/ipset create iot-allowed hash:ip timeout 3600 hashsize 4096 maxelem 65536
+ExecStop=/sbin/ipset destroy iot-allowed
+
+[Install]
+WantedBy=multi-user.target

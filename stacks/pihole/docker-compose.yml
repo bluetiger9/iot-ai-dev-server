@@ -1,0 +1,22 @@
+networks:
+  pihole_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.4.0/24
+
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    network_mode: host
+    volumes:
+      - /opt/iotroute/pihole:/etc/pihole
+      - /opt/iotroute/dnsmasq:/etc/dnsmasq.d
+      - /opt/iotroute/99-install-ipset.sh:/etc/cont-init.d/99-install-ipset.sh
+      - /var/log/pihole:/var/log/pihole
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BIND_SERVICE
+    restart: unless-stopped
